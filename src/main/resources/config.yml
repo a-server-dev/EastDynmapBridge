@@ -1,0 +1,27 @@
+# LunaChatWebhook（Velocity）からの POST を待ち受ける場所
+# LunaChatWebhook の config.properties に
+#   url         … http://<bind>:<port>/chat     （発言。カンマ区切りで複数書ける）
+#   players_url … http://<bind>:<port>/players  （だれがどのサーバーにいるか）
+#   webchat_url … http://<bind>:<port>/webchat  （Web チャット欄での発言を取りに来る）
+# を足す
+bind: 127.0.0.1
+port: 8592
+
+# LunaChatWebhook の token と同じ値。空なら確かめない
+token: ''
+
+# Dynmap の web フォルダー（サーバーのフォルダーから見た場所）。空なら plugins/dynmap/web
+# ほかのサーバーのプレイヤー一覧の JSON（eastdynmapbridge/remoteplayers.json）と JS（js/remoteplayers.js）をここに置く
+dynmap-web-dir: ''
+
+# Dynmap の Web チャット欄での発言を、Velocity にいる全員にふつうのメッセージとして流す（全サーバーに届く。LunaChat は通さない）
+# 発言はここにためておき、LunaChatWebhook が /webchat に取りに来る（webchat_url に http://<bind>:<port>/webchat を書く）
+# 30 秒より古い発言は渡さない（Velocity が止まっていた間の発言が、あとからまとめて流れないように）
+webchat-to-global: true
+
+# Dynmap に出す発言は、LunaChat の全体チャンネル（global: true）のものだけ。
+# ほかのプラグインに止められた発言（cancelled: true）は出さない。
+#
+# ほかのサーバーの人をプレイヤー一覧に出すには、Dynmap の configuration.txt の components に次を足す:
+#   - class: org.dynmap.ClientComponent
+#     type: remoteplayers

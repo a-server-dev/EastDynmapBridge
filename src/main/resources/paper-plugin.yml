@@ -1,0 +1,13 @@
+name: EastDynmapBridge
+version: '1.0-SNAPSHOT'
+main: com.eastcompany.eastdynmapbridge.EastDynmapBridge
+api-version: '26.3'
+description: LunaChatWebhook から届いた LunaChat の全体チャットと、ほかのサーバーのプレイヤー一覧を Dynmap に出す
+authors: [eastcompany]
+
+# Dynmap より後に起動する（Dynmap が無くても起動はする）
+dependencies:
+  server:
+    dynmap:
+      load: BEFORE
+      required: false
