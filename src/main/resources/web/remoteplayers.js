@@ -10,10 +10,25 @@ componentconstructors['remoteplayers'] = function(dynmap, configuration) {
 	var interval = Math.max(2, Number(configuration.interval) || 5) * 1000;
 	var items = {};          // 名前 -> 一覧の <li>
 	var serverTime = null;   // Dynmap のサーバーの時刻（ミリ秒）。一覧が古くないかを比べる
+	var localCount = null;   // Dynmap のサーバーにいる人数（Dynmap が知らせてくる）
+	var remoteCount = 0;     // ほかのサーバーにいる人数（一覧に並べた数）
+
+	// 見出しの「Players [人数/最大]」の人数に、ほかのサーバーの人も足す。
+	// Dynmap は更新のたびに自分の人数で書き直すので、そのあと（worldupdated）に書き直す
+	function updateCount() {
+		if (!dynmap.playerfield || localCount === null) {
+			return;
+		}
+		dynmap.playerfield.text(dynmap.options['msg-players'] + ' [' + (localCount + remoteCount) + '/' + dynmap.options.maxcount + ']');
+	}
 
 	$(dynmap).bind('worldupdated', function(event, update) {
 		if (update && update.timestamp) {
 			serverTime = Number(update.timestamp);
+		}
+		if (update && update.currentcount !== undefined) {
+			localCount = Number(update.currentcount) || 0;
+			updateCount();
 		}
 	});
 
@@ -63,6 +78,8 @@ componentconstructors['remoteplayers'] = function(dynmap, configuration) {
 				delete items[key];
 			}
 		});
+		remoteCount = Object.keys(items).length;
+		updateCount();
 	}
 
 	function poll() {
